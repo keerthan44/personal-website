@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Copy message</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0 auto; max-width: 36rem; padding: 20px; font: 17px/1.5 system-ui, sans-serif; background: #fff; color: #1c1d1f; }
+  h1 { font-size: 22px; margin: 0 0 16px; }
+  button { width: 100%; min-height: 60px; margin: 0 0 12px; border-radius: 12px; border: 2px solid #1f4fa3; font: 600 18px system-ui, sans-serif; background: #fff; color: #1f4fa3; }
+  #go { background: #1f4fa3; color: #fff; }
+  button:focus-visible { outline: 3px solid #1f4fa3; outline-offset: 3px; }
+  #status { min-height: 1.5em; margin: 0 0 12px; font-weight: 600; }
+  #text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 16px; border: 1px solid #767676; border-radius: 12px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #131415; color: #ececea; }
+    button { background: #131415; color: #a9bbf2; border-color: #a9bbf2; }
+    #go { background: #a9bbf2; color: #131415; }
+    button:focus-visible { outline-color: #a9bbf2; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Copy message</h1>
+  <button type="button" id="go" hidden>Copy and open LinkedIn</button>
+  <button type="button" id="copy">Copy only</button>
+  <p id="status" role="status"></p>
+  <p id="text"></p>
+</main>
+<script>
+// The message is in the part of the link after "#", which browsers never send to a server.
+const q = new URLSearchParams(location.hash.slice(1));
+const $ = (id) => document.getElementById(id);
+const text = q.get("t") || "", name = q.get("n") || "", person = q.get("u") || "";
+$("text").textContent = text || "There is no message in this link.";
+if (name) document.title = $("title").textContent = `Message for ${name}`;
+$("copy").hidden = !text;
+const known = /^[\p{L}\p{N}_%-]+$/u.test(person);  // a profile name only, never another site
+$("go").hidden = !text || !known;
+async function copy() {
+  try { await navigator.clipboard.writeText(text); $("status").textContent = "Copied."; return true; }
+  catch { $("status").textContent = "Couldn't copy. Press and hold the text below instead."; return false; }
+}
+$("copy").addEventListener("click", copy);
+$("go").addEventListener("click", async () => { if (await copy()) location.href = `https://www.linkedin.com/in/${person}/`; });
+</script>
+</body>
+</html>
