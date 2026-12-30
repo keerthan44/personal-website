@@ -46,7 +46,20 @@ async function copy() {
   catch { $("status").textContent = "Couldn't copy. Press and hold the text below instead."; return false; }
 }
 $("copy").addEventListener("click", copy);
-$("go").addEventListener("click", async () => { if (await copy()) location.href = `https://www.linkedin.com/in/${person}/`; });
+// Opens the LinkedIn app on this profile; the website when there's no app, or on a computer.
+function openProfile() {
+  const web = `https://www.linkedin.com/in/${person}/`;
+  if (/Android/i.test(navigator.userAgent)) {
+    location.href = `intent://www.linkedin.com/in/${person}/#Intent;scheme=https;package=com.linkedin.android;`
+      + `S.browser_fallback_url=${encodeURIComponent(web)};end`;
+  } else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    // the app opening hides this page, which cancels the website
+    const timer = setTimeout(() => { location.href = web; }, 2000);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(timer); }, { once: true });
+    location.href = `linkedin://in/${person}`;
+  } else location.href = web;
+}
+$("go").addEventListener("click", async () => { if (await copy()) openProfile(); });
 </script>
 </body>
 </html>
